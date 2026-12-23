@@ -627,7 +627,7 @@ class MetadataCases(unittest.TestCase):
         # whichever HA job happens to execute this regression test.
         for package in ("catgenie", "pydantic", "curl_cffi"):
             self.assertIn("3.13", SpecifierSet(metadata(package)["Requires-Python"]))
-            self.assertRegex(compat_commands, rf"(?<![A-Za-z0-9_-]){package}==[^\\s]+")
+            self.assertRegex(compat_commands, rf"(?<![A-Za-z0-9_-]){package}==[^\s]+")
         init = (ROOT / "custom_components/catgenie/__init__.py").read_text()
         self.assertNotIn("integration 0.1.2", init)
         self.assertIn("| Version | v1.0.1 |", (ROOT / "README.md").read_text())
