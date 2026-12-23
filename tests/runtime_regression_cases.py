@@ -621,9 +621,13 @@ class MetadataCases(unittest.TestCase):
         compat_commands = "\n".join(step.get("run", "") for step in compat_steps)
         self.assertNotIn("pip install homeassistant", compat_commands)
         self.assertIn("test_unknown_operation_state.py", compat_commands)
+        # This job is an independent Python 3.13 dependency-compatibility
+        # target, not either Home Assistant runtime environment. Its resolved
+        # package versions therefore must not be compared with metadata from
+        # whichever HA job happens to execute this regression test.
         for package in ("catgenie", "pydantic", "curl_cffi"):
             self.assertIn("3.13", SpecifierSet(metadata(package)["Requires-Python"]))
-            self.assertIn(f"{package}=={metadata(package)['Version']}", compat_commands)
+            self.assertRegex(compat_commands, rf"(?<![A-Za-z0-9_-]){package}==[^\\s]+")
         init = (ROOT / "custom_components/catgenie/__init__.py").read_text()
         self.assertNotIn("integration 0.1.2", init)
         self.assertIn("| Version | v1.0.1 |", (ROOT / "README.md").read_text())
